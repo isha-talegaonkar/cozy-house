@@ -1,4 +1,4 @@
-# 🍂 The Cozy House
+# The Cozy House
 
 A slow-living, Sims-inspired 3D house that runs in the browser. Izzy, Nik and their cats go about their day on their own: cooking, painting, gaming, reading by the fire and sleeping.
 
