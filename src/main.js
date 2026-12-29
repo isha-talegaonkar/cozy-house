@@ -37,9 +37,25 @@ function frame() {
 
   updateStatus();
   renderer.render(scene, camera);
+  adapt();
   requestAnimationFrame(frame);
 }
+
+// Adaptive quality: TVs and weak laptops pass the phone check but can't keep up at full resolution with every lamp,
+// so watch the real frame rate and step down (never back up, to avoid flicker) while it stays under ~30 fps.
+const STEPS = [() => lights.slice(3).forEach(l => l.visible = false),                  // extra lamp lights cost every pixel
+               () => renderer.setPixelRatio(Math.min(devicePixelRatio, 1)),
+               () => renderer.setPixelRatio(.75)];
+let step = 0, last = performance.now(), acc = 0, n = 0, warm = 0;
+function adapt() {
+  const now = performance.now(), ms = now - last; last = now;
+  if (ms > 250 || ++warm < 120 || step >= STEPS.length) return;   // skip hidden-tab gaps and the first ~2 s of shader compiling
+  acc += ms; if (++n < 90) return;
+  if (acc / n > 34) { STEPS[step++](); warm = 0; if (Q.has('debug')) console.log('quality step', step, (acc / n).toFixed(1) + ' ms'); }
+  acc = n = 0;
+}
 const frozen = freezeStatic(scene);   // merge everything that never moves
-if (phone) lights.slice(3).forEach(l => l.visible = false);   // phones: keep the main lamps, skip the extra lamp lights (each light costs every pixel)
+if (phone) STEPS[step++]();   // phones start without the extra lamp lights
+if (Q.has('lite')) while (step < STEPS.length) STEPS[step++]();   // ?lite: lowest quality straight away
 if (Q.has('debug')) { window.cozy = { renderer, scene }; console.log('static meshes merged:', frozen); }   // ?debug: inspect from the console, e.g. cozy.renderer.info
 frame();
