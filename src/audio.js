@@ -1,6 +1,7 @@
 import { pick, rand } from './helpers.js';
 import { FALL, SPRING, SUMMER, WINTER, fireLit, raining, season } from './season.js';
 import { hour } from './clock.js';
+import { phone } from './scene.js';
 
 // ---------------------------------------------------------------- music (generated in the browser, no files)
 let audio = null, musicOn = false;
@@ -17,7 +18,8 @@ function makeAudio() {
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5); }
   conv.buffer = ir;
   const wet = ctx.createGain(); wet.gain.value = .55; conv.connect(wet).connect(master);
-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; lp.connect(master); lp.connect(conv);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+  const tune = ctx.createGain(); tune.gain.value = phone ? 3 : 1; lp.connect(tune); tune.connect(master); tune.connect(conv);   // small phone speakers lose the soft tune, so lift it there (not the rain or fire)
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const pad = (m, t, d, vol) => {
     [0, 6].forEach(det => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = mtof(m); o.detune.value = det;
@@ -109,5 +111,6 @@ document.getElementById('music').onclick = e => {
   const { ctx, master } = audio; ctx.resume();
   master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
   master.gain.linearRampToValueAtTime(musicOn ? .7 : 0, ctx.currentTime + 2);
-  document.getElementById('music').innerHTML = `♪<span class="txt"> Music: ${musicOn ? 'on' : 'off'}</span>`;
+  document.getElementById('music').classList.toggle('on', musicOn);   // phones hide the text, so the button lights up when on and the note is crossed out when off
+  document.getElementById('music').innerHTML = `<span class="nt">♪</span><span class="txt"> Music: ${musicOn ? 'on' : 'off'}</span>`;
 };

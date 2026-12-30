@@ -54,6 +54,11 @@ select option, select optgroup { background: #3a2a22; color: #f6e7cf; }
 button { font: inherit; font-size: 14px; color: #f6e7cf; background: rgba(255, 200, 140, .12); border: 1px solid rgba(255, 220, 170, .25);
          border-radius: 10px; padding: 7px 12px; cursor: pointer; }
 button:hover { background: rgba(255, 200, 140, .25); }
+#music.on { background: rgba(240,180,106,.5); border-color: #f0b46a; }
+#music .nt { position: relative; display: inline-block; }
+#music:not(.on) .nt { opacity: .6; }
+#music:not(.on) .nt::after { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; border-top: 2px solid currentColor; transform: rotate(-45deg); }
+@media (hover: none) { #music:not(.on):hover { background: rgba(255, 200, 140, .12); } }   /* touch screens keep :hover after a tap, which looked like "on" */
 #note { bottom: 16px; right: 14px; font-size: 12px; opacity: .7; }
 /* collapsible household panel */
 #fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 0 6px; border: 0; background: none; font-size: 13px; text-align: left; }
