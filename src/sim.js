@@ -127,7 +127,7 @@ function startPersonAct(p) {
     }
   }
   if (p.target === 'eat1' || p.target === 'eat2') bowls[p.target === 'eat1' ? 0 : 1].visible = true;
-  if (p.target === 'playcats') cats.filter(wandReady).forEach((c, i) => { if (i === 0 || Math.random() < .65) joinWand(c, i); });
+  if (p.target === 'playcats' && !p.cmd) cats.filter(wandReady).forEach((c, i) => { if (i === 0 || Math.random() < .65) joinWand(c, i); });
 }
 
 let play = null;
@@ -142,6 +142,10 @@ function leaveCatSpot(c) {
 function joinWand(c, i) {
   const from = leaveCatSpot(c);
   c.path = buildPath(c, WAND_AT.x + (i ? .2 : -.2), WAND_AT.z, [], from); c.mode = 'walk'; c.pendingAct = 'wand';
+}
+function callCats() {   // the player asked for playtime: both cats come, even from a nap, a lap or their own game, day or night
+  if (play) { play = null; yarn.position.set(PLAY.x, .08, PLAY.z); }
+  cats.forEach((c, i) => { if (!walkingTo(c, 'wand') && !(c.mode === 'act' && c.act === 'wand')) joinWand(c, i); });
 }
 function chooseCat(c) {
   if (c.lapOf) { if (c.lapOf.lapCat === c) c.lapOf.lapCat = null; c.lapOf = null; }
@@ -243,7 +247,8 @@ export function updatePerson(p, dt) {
       if (simT >= p.cmd.until) { endCommand(p); p.timer = 0; }
       else if (p.spot === p.cmd.key) p.timer = Math.max(p.timer, 1);
     }
-    if (p.spot === 'playcats' && !cats.some(c => c.mode === 'act' && c.act === 'wand')) {
+    if (p.spot === 'playcats' && p.cmd && p.cmd.key === 'playcats') callCats();
+    else if (p.spot === 'playcats' && !cats.some(c => c.mode === 'act' && c.act === 'wand')) {
       p.callT += dt;
       if (p.callT < 20) p.timer += dt;   // calling "here kitty kitty" while they trot over
       else p.timer = Math.min(p.timer, 1);
